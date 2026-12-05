@@ -1,0 +1,8 @@
+.brief/
+node_modules/
+dist/
+*.log
+run.*
+PROGRESS.md
+shots/
+shots/

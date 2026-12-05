@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Shotcaller</title>
+    <meta name="description" content="Be the in-game leader for ten rounds. Read the board, make one call, beat today's board." />
+    <meta name="theme-color" content="#c6c3bd" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f6f8f6'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%233b8fd6'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body data-phase="boot">
+    <main class="wall">
+      <section class="frame board" aria-label="Tactics board">
+        <div class="enamel surface" id="surface">
+          <svg class="ghosts" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round">
+              <path d="M80 520 C 180 420, 240 470, 330 360 S 470 240, 520 300" />
+              <path d="M760 90 c 40 -30, 110 -20, 120 30 c 10 50, -60 80, -110 50" />
+              <path d="M640 520 l 70 -60 m -70 0 l 70 60" />
+              <path d="M120 120 C 160 90, 260 100, 300 140" />
+            </g>
+          </svg>
+
+          <aside class="side side-left" aria-label="Round information">
+            <div class="brand attract-only">
+              <h1 class="brand-title wide">Shotcaller</h1>
+              <p class="brand-line">You are the in-game leader. Ten rounds, one call each.</p>
+            </div>
+            <div class="cue cue-push play-only">
+              <span class="cue-value wide" id="cue-push">Pushing A</span>
+            </div>
+            <div class="cue cue-clock play-only">
+              <span class="cue-value num" id="cue-clock">1:00</span>
+              <span class="cue-label">left on the round</span>
+            </div>
+            <div class="cue cue-alive play-only">
+              <span class="alive">
+                <span class="puck-chip blue num" id="cue-att">5</span>
+                <span class="alive-v">v</span>
+                <span class="puck-chip red num" id="cue-def">5</span>
+              </span>
+              <span class="cue-label">players alive</span>
+            </div>
+            <div class="cue cue-econ play-only">
+              <span class="cue-label" id="cue-econ">Full buy</span>
+            </div>
+          </aside>
+
+          <div class="map-wrap" id="map-wrap">
+            <svg id="map" class="map" viewBox="0 0 1600 760" role="img" aria-label="Harbor Nine map with both teams"></svg>
+            <div class="stamp wide" id="stamp" aria-hidden="true"></div>
+            <div class="countdown wide num" id="countdown" aria-live="assertive"></div>
+          </div>
+
+          <aside class="side side-right" aria-label="Score and utility">
+            <div class="score-block play-only">
+              <span class="score wide num" id="score">0</span>
+              <span class="score-delta wide num" id="score-delta"></span>
+              <span class="cue-label" id="round-of">Call 1 of 10</span>
+            </div>
+            <div class="utility play-only" aria-label="Utility left">
+              <div class="util-row">
+                <span class="chips" id="smoke-chips"><i class="chip smoke"></i><i class="chip smoke"></i></span>
+                <span class="cue-label" id="smoke-label">2 smokes</span>
+              </div>
+              <div class="util-row">
+                <span class="chips" id="flash-chips"><i class="chip flash"></i><i class="chip flash"></i></span>
+                <span class="cue-label" id="flash-label">2 flashes</span>
+              </div>
+            </div>
+            <div class="attract-only attract-side">
+              <p class="best-today" id="best-today"></p>
+              <p class="credit">Built for the Cloud9 x JetBrains booth</p>
+            </div>
+          </aside>
+
+          <p class="note" id="note" aria-live="polite"><span class="note-text" id="note-text"></span></p>
+
+          <section class="result" id="result" hidden aria-labelledby="result-title">
+            <div class="result-card">
+              <span class="magnet magnet-l" aria-hidden="true"></span>
+              <span class="magnet magnet-r" aria-hidden="true"></span>
+              <h2 class="visually-hidden" id="result-title">Your result</h2>
+              <div class="result-score">
+                <span class="result-points wide num" id="r-score">0</span>
+                <span class="result-of">points of 1,500</span>
+              </div>
+              <dl class="result-stats">
+                <div><dt>Best calls</dt><dd class="num" id="r-acc">0%</dd></div>
+                <div><dt>Average call</dt><dd class="num" id="r-avg">0.00 s</dd></div>
+              </dl>
+              <div class="profile">
+                <p class="profile-name wide" id="r-arch">Strategist</p>
+                <p class="profile-stat" id="r-stat"></p>
+                <p class="profile-blurb" id="r-blurb"></p>
+              </div>
+              <div class="initials" id="initials">
+                <p class="initials-help" id="initials-help">Put your initials on today's board</p>
+                <div class="letters" role="group" aria-label="Initials">
+                  <button type="button" class="letter wide" data-slot="0" aria-label="First letter">A</button>
+                  <button type="button" class="letter wide" data-slot="1" aria-label="Second letter">A</button>
+                  <button type="button" class="letter wide" data-slot="2" aria-label="Third letter">A</button>
+                </div>
+                <div class="initials-actions">
+                  <button type="button" class="act act-save" id="save-initials">Save to the board</button>
+                  <button type="button" class="act act-skip" id="skip-initials">Skip</button>
+                </div>
+                <p class="saved-line" id="saved-line" aria-live="polite"></p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <footer class="tray frame" aria-label="Marker tray">
+        <div class="drain" aria-hidden="true"><div class="drain-fill" id="drain"></div></div>
+        <div class="markers" aria-hidden="true">
+          <span class="marker marker-ink"></span>
+          <span class="marker marker-green"></span>
+        </div>
+        <div class="tiles" role="group" aria-label="Calls">
+          <button type="button" class="tile" data-action="0" aria-keyshortcuts="1 ArrowUp">
+            <span class="tile-key num">1</span>
+            <svg class="tile-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 L17 12 H12.5 V17 H7.5 V12 H3 Z" /></svg>
+            <span class="tile-word wide" data-word>PEEK</span>
+          </button>
+          <button type="button" class="tile" data-action="1" aria-keyshortcuts="2 ArrowRight">
+            <span class="tile-key num">2</span>
+            <svg class="tile-arrow" viewBox="0 0 20 20" aria-hidden="true" style="rotate: 90deg"><path d="M10 3 L17 12 H12.5 V17 H7.5 V12 H3 Z" /></svg>
+            <span class="tile-word wide" data-word>ROTATE</span>
+          </button>
+          <button type="button" class="tile" data-action="2" aria-keyshortcuts="3 ArrowDown">
+            <span class="tile-key num">3</span>
+            <svg class="tile-arrow" viewBox="0 0 20 20" aria-hidden="true" style="rotate: 180deg"><path d="M10 3 L17 12 H12.5 V17 H7.5 V12 H3 Z" /></svg>
+            <span class="tile-word wide" data-word>SAVE</span>
+          </button>
+          <button type="button" class="tile" data-action="3" aria-keyshortcuts="4 ArrowLeft">
+            <span class="tile-key num">4</span>
+            <svg class="tile-arrow" viewBox="0 0 20 20" aria-hidden="true" style="rotate: 270deg"><path d="M10 3 L17 12 H12.5 V17 H7.5 V12 H3 Z" /></svg>
+            <span class="tile-word wide" data-word>FAKE</span>
+          </button>
+        </div>
+        <div class="chess-clock" aria-hidden="true">
+          <svg viewBox="0 0 240 170" id="chess-clock">
+            <rect x="34" y="12" width="56" height="16" rx="3" class="cc-button cc-button-up" />
+            <rect x="150" y="20" width="56" height="10" rx="3" class="cc-button" />
+            <path d="M14 30 H226 L234 162 H6 Z" class="cc-body" />
+            <path d="M14 30 H226 L227 44 H13 Z" class="cc-top" />
+            <g transform="translate(64 98)">
+              <circle r="46" class="cc-face" />
+              <g class="cc-ticks">
+                <path d="M0 -40 V-33" /><path d="M40 0 H33" /><path d="M0 40 V33" /><path d="M-40 0 H-33" />
+              </g>
+              <g id="cc-flag" class="cc-flag"><path d="M0 -44 L20 -38 L3 -22 Z" /></g>
+              <g id="cc-hand"><path d="M0 4 L0 -38" class="cc-hand" /></g>
+              <circle r="4" class="cc-pin" />
+            </g>
+            <g transform="translate(176 98)">
+              <circle r="46" class="cc-face" />
+              <g class="cc-ticks">
+                <path d="M0 -40 V-33" /><path d="M40 0 H33" /><path d="M0 40 V33" /><path d="M-40 0 H-33" />
+              </g>
+              <path d="M0 4 L18 -30" class="cc-hand" />
+              <circle r="4" class="cc-pin" />
+            </g>
+          </svg>
+          <span class="cc-readout num wide" id="cc-readout"></span>
+        </div>
+      </footer>
+    </main>
+
+    <dialog id="staff" class="staff" aria-labelledby="staff-title">
+      <h2 id="staff-title">Staff controls</h2>
+      <p class="staff-version" id="staff-version"></p>
+      <div class="staff-row">
+        <label class="staff-check"><input type="checkbox" id="staff-sound" /> Sound on</label>
+      </div>
+      <div class="staff-row">
+        <button type="button" id="staff-clear" class="act">Clear today's board</button>
+        <p class="staff-msg" id="staff-msg" aria-live="polite"></p>
+      </div>
+      <form method="dialog" class="staff-row">
+        <button class="act act-skip" value="close" autofocus>Close</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

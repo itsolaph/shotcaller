@@ -1,0 +1,200 @@
+/* Leaderboard monitor: the same board on the same wall, written up like a results sheet. */
+
+.lb-wall {
+  min-height: 100dvh;
+  padding: clamp(8px, 2.4vmin, 32px);
+  display: grid;
+}
+
+.lb-surface {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(14px, 3vh, 36px);
+  height: 100%;
+  min-height: calc(100dvh - 2 * clamp(8px, 2.4vmin, 32px) - 2 * var(--frame));
+  padding: clamp(16px, 4vmin, 56px) clamp(16px, 4.4vw, 80px);
+}
+
+.lb-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+.lb-title {
+  margin: 0;
+  font-size: clamp(34px, 6.2vw, 112px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.lb-date {
+  margin: 0.4em 0 0;
+  font-size: clamp(16px, 1.8vw, 32px);
+  color: var(--ink-soft);
+}
+
+.lb-best {
+  position: relative;
+  padding: clamp(14px, 1.6vw, 26px) clamp(18px, 2vw, 34px);
+  border-radius: 6px;
+  background: oklch(0.995 0.002 160);
+  box-shadow: inset 0 0 0 2px var(--ink), 6px 6px 0 oklch(0.25 0.01 250 / 0.2);
+  rotate: 1.2deg;
+}
+.lb-best[hidden] {
+  display: none;
+}
+.lb-best .magnet {
+  position: absolute;
+  top: -14px;
+  left: 22px;
+  width: 30px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: inset 0 3px 0 oklch(1 0 0 / 0.35), inset 0 -3px 0 oklch(0 0 0 / 0.2), 2px 2px 0 oklch(0.3 0.01 250 / 0.45);
+}
+.lb-best-title {
+  margin: 0;
+  font-size: clamp(14px, 1.3vw, 24px);
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+.lb-best-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin: 0.2em 0 0;
+  font-size: clamp(26px, 3.2vw, 60px);
+  line-height: 1;
+}
+.lb-best-score {
+  color: var(--blue-text);
+}
+.lb-best-meta {
+  margin: 0.5em 0 0;
+  font-size: clamp(13px, 1.1vw, 20px);
+  color: var(--ink-soft);
+}
+
+.lb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-rows: repeat(5, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: clamp(10px, 2.2vh, 26px) clamp(24px, 4vw, 80px);
+}
+
+.lb-list[hidden] {
+  display: none;
+}
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 4.4em auto 1fr;
+  grid-template-areas:
+    'rank initials score'
+    'rank initials meta';
+  align-items: center;
+  column-gap: clamp(12px, 1.4vw, 28px);
+  padding-bottom: clamp(8px, 1.4vh, 16px);
+  border-bottom: 3px solid oklch(0.22 0.01 250 / 0.12);
+  font-size: clamp(14px, 1.05vw, 20px);
+}
+.lb-rank {
+  grid-area: rank;
+  font-size: 2.6em;
+  line-height: 1;
+  color: var(--ink-soft);
+  text-align: end;
+}
+.lb-initials {
+  grid-area: initials;
+  display: flex;
+  gap: 0.25em;
+}
+.lb-letter {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  aspect-ratio: 0.86;
+  border-radius: 7px;
+  font-size: 2.1em;
+  line-height: 1;
+  color: oklch(0.99 0 0);
+  background: var(--blue-deep);
+  box-shadow: 0 4px 0 0 oklch(0.34 0.012 250);
+}
+.lb-score {
+  grid-area: score;
+  justify-self: end;
+  font-size: 2.4em;
+  line-height: 1;
+}
+.lb-meta {
+  grid-area: meta;
+  justify-self: end;
+  color: var(--ink-soft);
+}
+.lb-row.is-first .lb-rank {
+  color: var(--ink);
+}
+.lb-row.is-first .lb-letter {
+  background: var(--coral-text);
+}
+.lb-row.is-new {
+  border-bottom-color: var(--green);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lb-row.is-new {
+    animation: arrive 900ms cubic-bezier(.3, .7, .4, 1);
+  }
+}
+@keyframes arrive {
+  0% { translate: 0 -10px; opacity: 0; }
+  100% { translate: 0 0; opacity: 1; }
+}
+
+.lb-empty {
+  align-self: start;
+  margin: 0;
+  font-size: clamp(20px, 2.6vw, 48px);
+  font-weight: 650;
+  max-width: 24ch;
+}
+.lb-empty[hidden] {
+  display: none;
+}
+
+.lb-foot p {
+  margin: 0;
+  font-size: clamp(13px, 1.1vw, 20px);
+  color: var(--ink-soft);
+}
+
+@media (max-width: 900px) {
+  .lb-list {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lb-row {
+    font-size: 13px;
+    grid-template-areas:
+      'rank initials score'
+      'rank meta meta';
+    row-gap: 6px;
+  }
+  .lb-meta {
+    justify-self: start;
+  }
+  .lb-best {
+    rotate: 0deg;
+  }
+}

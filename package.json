@@ -1,0 +1,27 @@
+{
+  "name": "shotcaller",
+  "version": "1.0.0",
+  "description": "A 60-second in-game-leader drill for an esports event booth. Offline, two-screen, no backend.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5191",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview --port 4191 --strictPort",
+    "test": "vitest run --config vitest.config.ts",
+    "test:e2e": "node scripts/e2e.mjs",
+    "shots": "node scripts/shots.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.0"
+  }
+}
