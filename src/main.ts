@@ -1,4 +1,3 @@
-import '@fontsource-variable/archivo/wdth.css';
 import './styles/base.css';
 import './styles/game.css';
 
@@ -19,6 +18,13 @@ const KEY_TO_ACTION: Record<string, number> = {
   Digit2: 1, Numpad2: 1, ArrowRight: 1,
   Digit3: 2, Numpad3: 2, ArrowDown: 2,
   Digit4: 3, Numpad4: 3, ArrowLeft: 3,
+};
+// WASD mirrors the arrow layout during attract and freeze (kept free for initials typing on result).
+const WASD_TO_ACTION: Record<string, number> = {
+  KeyW: 0,
+  KeyD: 1,
+  KeyS: 2,
+  KeyA: 3,
 };
 
 const staff = document.getElementById('staff') as HTMLDialogElement;
@@ -48,9 +54,26 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   const onButton = e.target instanceof HTMLButtonElement;
+  const phase = game.currentPhase;
+  if ((phase === 'attract' || phase === 'freeze') && !e.shiftKey) {
+    const wasd = WASD_TO_ACTION[e.code];
+    if (wasd !== undefined) {
+      e.preventDefault();
+      game.action(wasd, true);
+      return;
+    }
+  }
+  if (phase === 'attract' && !onButton && (e.key === 'Enter' || e.code === 'Space')) {
+    e.preventDefault();
+    game.action(0, true);
+    return;
+  }
   if (e.key === 'Enter' && !onButton) {
     e.preventDefault();
     game.confirm();
+  } else if (e.key === 'Backspace' && phase === 'result') {
+    e.preventDefault();
+    game.backspace();
   } else if (e.key === 'Escape') {
     game.skip();
   } else if (/^Key[A-Z]$/.test(e.code) && !e.shiftKey) {

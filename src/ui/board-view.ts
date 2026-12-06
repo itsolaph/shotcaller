@@ -28,7 +28,7 @@ interface PuckNode {
   key: string;
 }
 
-const PUCK_R = 27;
+const PUCK_R = 29;
 
 /** Draw progress for a path with pathLength="1". */
 function setDraw(path: SVGElement, progress: number): void {
@@ -38,7 +38,7 @@ function setDraw(path: SVGElement, progress: number): void {
 
 function glyph(parent: SVGGElement, letters: string, x: number, y: number, size: number): void {
   const g = el('g', { class: 'm-glyph', transform: `translate(${x} ${y}) scale(${size / 100})` }, parent);
-  g.setAttribute('stroke-width', String(Math.round(1000 / size)));
+  g.setAttribute('stroke-width', String(Math.round(1150 / size)));
   [...letters].forEach((ch, i) => {
     const d = GLYPHS[ch as keyof typeof GLYPHS];
     if (d) el('path', { d, transform: `translate(${i * 92} 0)` }, g);

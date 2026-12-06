@@ -120,7 +120,7 @@ export class Game {
     this.tray = new Tray(document);
     this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const phone = window.matchMedia('(max-width: 700px)');
-    const applyPhone = () => this.view.setPuckScale(phone.matches ? 1.45 : 1);
+    const applyPhone = () => this.view.setPuckScale(phone.matches ? 1.35 : 1);
     applyPhone();
     phone.addEventListener('change', applyPhone);
     this.demo = this.newDemo();
@@ -474,6 +474,12 @@ export class Game {
 
   skip(): void {
     if ((this.phase === 'result' || this.phase === 'saved') && !this.paused) this.toAttract();
+  }
+
+  backspace(): void {
+    if (this.phase !== 'result' || this.guardT > 0 || this.paused) return;
+    this.idleT = 0;
+    this.moveSlot(-1);
   }
 
   tapLetter(slot: number): void {

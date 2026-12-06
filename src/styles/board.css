@@ -31,7 +31,8 @@
 }
 .lb-date {
   margin: 0.4em 0 0;
-  font-size: clamp(16px, 1.8vw, 32px);
+  font-size: clamp(18px, 1.9vw, 36px);
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
@@ -58,8 +59,8 @@
 }
 .lb-best-title {
   margin: 0;
-  font-size: clamp(14px, 1.3vw, 24px);
-  font-weight: 650;
+  font-size: clamp(16px, 1.4vw, 26px);
+  font-weight: 700;
   color: var(--ink-soft);
 }
 .lb-best-line {
@@ -74,8 +75,9 @@
   color: var(--blue-text);
 }
 .lb-best-meta {
-  margin: 0.5em 0 0;
-  font-size: clamp(13px, 1.1vw, 20px);
+  margin: 0.45em 0 0;
+  font-size: clamp(15px, 1.3vw, 25px);
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
@@ -140,6 +142,8 @@
 .lb-meta {
   grid-area: meta;
   justify-self: end;
+  font-size: clamp(14px, 1.28vw, 25px);
+  font-weight: 600;
   color: var(--ink-soft);
 }
 .lb-row.is-first .lb-rank {
@@ -174,7 +178,8 @@
 
 .lb-foot p {
   margin: 0;
-  font-size: clamp(13px, 1.1vw, 20px);
+  font-size: clamp(15px, 1.28vw, 24px);
+  font-weight: 600;
   color: var(--ink-soft);
 }
 

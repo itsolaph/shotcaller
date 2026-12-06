@@ -340,4 +340,145 @@ describe('booth loop', () => {
     expect(await page.isVisible('#staff')).toBe(false);
     await ctx.close();
   });
+
+  it('v2 TV layout: enlarged tactical map (+30%+) and 3-meter label legibility with zero overlap at 1920x1080', async () => {
+    const problems: string[] = [];
+    const ctx = await freshContext(browser, 1920, 1080);
+    const page = await ctx.newPage();
+    watch(page, problems);
+    await page.goto(`${BASE}/index.html?seed=e2e-v2&fast=4`);
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await waitPhase(page, 'attract');
+
+    // Attract map area (+30%+ over v1's 727,616 px^2) and attract-mode legibility.
+    const attract = await page.evaluate(() => {
+      const map = (document.getElementById('map') as Element).getBoundingClientRect();
+      const px = (sel: string) => parseFloat(getComputedStyle(document.querySelector(sel) as Element).fontSize);
+      const tileOverlaps: string[] = [];
+      for (const tile of document.querySelectorAll('.tile')) {
+        const key = (tile.querySelector('.tile-key') as Element).getBoundingClientRect();
+        const word = (tile.querySelector('.tile-word') as Element).getBoundingClientRect();
+        const overlapX = Math.min(key.right, word.right) - Math.max(key.left, word.left);
+        const overlapY = Math.min(key.bottom, word.bottom) - Math.max(key.top, word.top);
+        if (overlapX > 0 && overlapY > 0) tileOverlaps.push(tile.textContent?.trim() ?? 'tile');
+      }
+      return {
+        mapW: map.width,
+        mapH: map.height,
+        mapArea: map.width * map.height,
+        brandTitle: px('.brand-title'),
+        brandLine: px('.brand-line'),
+        bestToday: px('.best-today'),
+        credit: px('.credit'),
+        note: px('.note'),
+        tileWord: px('.tile-word'),
+        tileKey: px('.tile-key'),
+        tileOverlaps,
+      };
+    });
+    expect(attract.mapW).toBeGreaterThanOrEqual(1400);
+    expect(attract.mapH).toBeGreaterThanOrEqual(665);
+    expect(attract.mapArea).toBeGreaterThanOrEqual(945_000);
+    expect(attract.brandTitle).toBeGreaterThanOrEqual(28);
+    expect(attract.brandLine).toBeGreaterThanOrEqual(20);
+    expect(attract.bestToday).toBeGreaterThanOrEqual(24);
+    expect(attract.credit).toBeGreaterThanOrEqual(20);
+    expect(attract.note).toBeGreaterThanOrEqual(44);
+    expect(attract.tileWord).toBeGreaterThanOrEqual(56);
+    expect(attract.tileKey).toBeGreaterThanOrEqual(24);
+    expect(attract.tileOverlaps).toEqual([]);
+
+    // Start run and verify gameplay freeze + outcome HUD labels (>= 24px, zero overlap/clipping).
+    await page.keyboard.press('Space');
+    await waitPhase(page, 'freeze');
+    const freeze = await page.evaluate(() => {
+      const map = (document.getElementById('map') as Element).getBoundingClientRect();
+      const labels = [...document.querySelectorAll('.cue-label')].filter((el) => {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+      });
+      const minLabel = Math.min(...labels.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+      const overlaps: string[] = [];
+      for (const el of document.querySelectorAll('.side-left *, .side-right *')) {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0 || cs.display === 'none' || cs.visibility === 'hidden') continue;
+        if (el.closest('.side-left') && r.right > map.left + 1) overlaps.push(`left:${el.id || el.className}`);
+        if (el.closest('.side-right') && r.left < map.right - 1) overlaps.push(`right:${el.id || el.className}`);
+      }
+      return { count: labels.length, minLabel, overlaps };
+    });
+    expect(freeze.count).toBeGreaterThanOrEqual(6);
+    expect(freeze.minLabel).toBeGreaterThanOrEqual(24);
+    expect(freeze.overlaps).toEqual([]);
+
+    // Commit call and check #score-delta does not overlap the map.
+    await page.keyboard.press('w');
+    await waitPhase(page, 'outcome');
+    const deltaClear = await page.evaluate(() => {
+      const map = (document.getElementById('map') as Element).getBoundingClientRect();
+      const delta = (document.getElementById('score-delta') as Element).getBoundingClientRect();
+      return delta.left >= map.right;
+    });
+    expect(deltaClear).toBe(true);
+
+    // Finish the run via WASD/keys and check result card label floors.
+    for (let i = 1; i < 10; i++) {
+      await waitPhase(page, 'freeze');
+      await page.keyboard.press(i % 2 === 0 ? 'd' : 'a');
+      await page.waitForFunction((n) => (window as any).__shotcaller.snapshot().decisions === n, i + 1, { polling: 'raf' });
+    }
+    await waitPhase(page, 'result');
+    const resultSizes = await page.evaluate(() => {
+      const px = (sel: string) => parseFloat(getComputedStyle(document.querySelector(sel) as Element).fontSize);
+      return {
+        of: px('.result-of'),
+        dt: px('.result-stats dt'),
+        blurb: px('.profile-blurb'),
+        help: px('.initials-help'),
+        act: px('.act'),
+      };
+    });
+    expect(resultSizes.of).toBeGreaterThanOrEqual(24);
+    expect(resultSizes.dt).toBeGreaterThanOrEqual(24);
+    expect(resultSizes.blurb).toBeGreaterThanOrEqual(24);
+    expect(resultSizes.help).toBeGreaterThanOrEqual(24);
+    expect(resultSizes.act).toBeGreaterThanOrEqual(24);
+
+    // Verify initials typing works for W/A/S/D and Backspace steps back one slot.
+    await page.waitForTimeout(300);
+    await page.keyboard.press('w');
+    await page.keyboard.press('s');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('a');
+    await page.keyboard.press('d');
+    await page.keyboard.press('Enter');
+    await waitPhase(page, 'saved');
+    expect(await page.textContent('#saved-line')).toMatch(/WAD is number 1/);
+
+    // Verify board.html 3-meter legibility floors on 1920x1080.
+    const board = await ctx.newPage();
+    watch(board, problems);
+    await board.goto(`${BASE}/board.html`);
+    await board.waitForSelector('#lb-list .lb-row');
+    const boardSizes = await board.evaluate(() => {
+      const px = (sel: string) => parseFloat(getComputedStyle(document.querySelector(sel) as Element).fontSize);
+      return {
+        bestTitle: px('.lb-best-title'),
+        bestMeta: px('.lb-best-meta'),
+        meta: px('.lb-meta'),
+        foot: px('.lb-foot p'),
+        overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      };
+    });
+    expect(boardSizes.bestTitle).toBeGreaterThanOrEqual(24);
+    expect(boardSizes.bestMeta).toBeGreaterThanOrEqual(24);
+    expect(boardSizes.meta).toBeGreaterThanOrEqual(24);
+    expect(boardSizes.foot).toBeGreaterThanOrEqual(24);
+    expect(boardSizes.overflowX).toBe(false);
+    expect(problems).toEqual([]);
+    await ctx.close();
+  });
 });

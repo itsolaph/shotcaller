@@ -6,12 +6,12 @@ A fan steps up and becomes the in-game leader of an attacking five-stack in an o
 tactical shooter. The screen is a coach's magnetic tactics board. Each round plays about 2.5 seconds
 of movement, then the board **freezes**: you get one call, with one key.
 
-| Key | Arrow | Call |
+| Key | Arrow / WASD | Call |
 | --- | --- | --- |
-| 1 | Up | PEEK |
-| 2 | Right | ROTATE |
-| 3 | Down | SAVE |
-| 4 | Left | FAKE |
+| 1 | Up / W | PEEK |
+| 2 | Right / D | ROTATE |
+| 3 | Down / S | SAVE |
+| 4 | Left / A | FAKE |
 
 The board fast-forwards to show what your call did, and the coach writes one line on the board about
 why ("B had four. Rotating to A was free."). Ten rounds, about a minute. At the end you get your score,
@@ -68,11 +68,11 @@ Fans never see it otherwise. Close it with **Esc** or the Close button.
 
 ## Controls
 
-- **Calls:** keys 1-4, arrow keys, or the four big tiles in the marker tray (mouse or touch).
-- **Initials:** up and down change the letter, right moves on (and saves on the last letter), left moves
-  back, Enter saves, Esc skips. You can also type letters, tap a letter to select it (tap again to
-  cycle it), or use the tiles,
-  which turn into UP / NEXT / DOWN / BACK on the result screen.
+- **Calls:** keys 1-4, arrow keys, WASD, or the four big tiles in the marker tray (mouse or touch). Any of
+  those, plus Space or Enter, starts a run from attract mode.
+- **Initials:** up and down change the letter, right moves on (and saves on the last letter), left or
+  Backspace moves back, Enter saves, Esc skips. You can also type letters, tap a letter to select it (tap
+  again to cycle it), or use the tiles, which turn into UP / NEXT / DOWN / BACK on the result screen.
 
 ## The decision rules
 
@@ -129,8 +129,9 @@ light up blue the moment it freezes, press down on input, and the chosen tile sl
 The timer is a chess clock at the end of the tray whose flag drops if you run out of time, plus a thin
 draining bar along the tray edge for spectators further away.
 
-**Readable from 3 metres.** At 1080p the call words are 56px+ and the coach's note 40px+ (both asserted in
-the e2e tests). Map labels A, B and MID are hand-drawn SVG paths, not a font.
+**Readable from 3 metres.** At 1080p the tactical map spans ~1427 x 678 px (+33% area over v1), call words
+are 58px+, the coach's note is 48px+, and all HUD, result, and leaderboard labels stay at 24px+ with dark
+ink contrast (all asserted in the e2e tests). Map labels A, B and MID are hand-drawn SVG paths, not a font.
 
 **SVG, not Canvas, for the board.** The board is mostly marker strokes and a handful of magnets.
 SVG keeps them crisp at any pixel density (booth TV, laptop, phone), gives the "drawn in marker" effect

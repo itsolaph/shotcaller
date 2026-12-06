@@ -1,4 +1,3 @@
-import '@fontsource-variable/archivo/wdth.css';
 import './styles/base.css';
 import './styles/board.css';
 

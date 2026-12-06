@@ -76,7 +76,7 @@ export function rotateRoute(from: Site): Pt[] {
   return [...back, p(800, 650), ...LANE[to].slice(1)];
 }
 
-const HIDE_A: Pt[] = [p(120, 640), p(176, 610), p(232, 650), p(150, 560), p(370, 650)];
+const HIDE_A: Pt[] = [p(120, 640), p(176, 610), p(232, 650), p(144, 548), p(370, 650)];
 export const HIDE: Record<Site, Pt[]> = { A: HIDE_A, B: HIDE_A.map(mirror) };
 
 export const MID_SMOKE: Pt = p(800, 330);

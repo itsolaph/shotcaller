@@ -8,6 +8,7 @@ import { coachNote, NO_CALL_NOTE, NOTE_MAX } from '../../src/engine/notes';
 import { outcomeFor } from '../../src/engine/outcome';
 import { frameAt } from '../../src/engine/choreo';
 import { aiCall } from '../../src/engine/ai';
+import { DEFEND, HIDE, SPAWN_SLOTS, STAGING, TAKE, VIEW_H, VIEW_W, type Pt } from '../../src/engine/map';
 import { CALLS, type Call, type Cues, type Decision, type Scenario } from '../../src/engine/types';
 
 const SEEDS = 10_000;
@@ -235,5 +236,39 @@ describe('outcome and choreography', () => {
   it('ai caller is deterministic per rng', () => {
     const s = generateRun('ai')[0] as Scenario;
     expect(aiCall(s, createRng(7))).toEqual(aiCall(s, createRng(7)));
+  });
+});
+
+describe('map geometry', () => {
+  const groups: Array<[string, readonly Pt[]]> = [
+    ['SPAWN_SLOTS', SPAWN_SLOTS],
+    ['STAGING.A', STAGING.A],
+    ['STAGING.B', STAGING.B],
+    ['TAKE.A', TAKE.A],
+    ['TAKE.B', TAKE.B],
+    ['DEFEND.A', DEFEND.A],
+    ['DEFEND.B', DEFEND.B],
+    ['DEFEND.mid', DEFEND.mid],
+    ['HIDE.A', HIDE.A],
+    ['HIDE.B', HIDE.B],
+  ];
+
+  it('keeps every puck slot inside the arena with zero puck overlap at radius 29', () => {
+    const minDiameter = 58;
+    for (const [name, pts] of groups) {
+      for (const pt of pts) {
+        expect(pt.x, `${name} x`).toBeGreaterThanOrEqual(24 + 29);
+        expect(pt.x, `${name} x`).toBeLessThanOrEqual(VIEW_W - 24 - 29);
+        expect(pt.y, `${name} y`).toBeGreaterThanOrEqual(20 + 29);
+        expect(pt.y, `${name} y`).toBeLessThanOrEqual(VIEW_H - 20 - 29);
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const a = pts[i] as Pt;
+          const b = pts[j] as Pt;
+          expect(Math.hypot(a.x - b.x, a.y - b.y), `${name}[${i},${j}]`).toBeGreaterThanOrEqual(minDiameter);
+        }
+      }
+    }
   });
 });

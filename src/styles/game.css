@@ -1,12 +1,12 @@
 /* Game page: board on the wall, marker tray underneath. */
 
 :root {
-  --gap: clamp(8px, 2.2vmin, 28px);
-  --seam: clamp(6px, 1.3vmin, 14px);
-  --tray-h: clamp(150px, 23vh, 250px);
-  --pad: clamp(8px, 1.6vmin, 20px);
-  --note-h: clamp(48px, 9vh, 100px);
-  --side-w: clamp(150px, 14vw, 280px);
+  --gap: clamp(8px, 1.5vmin, 18px);
+  --seam: clamp(6px, 1vmin, 10px);
+  --tray-h: clamp(144px, 19vh, 188px);
+  --pad: clamp(8px, 1.3vmin, 14px);
+  --note-h: clamp(48px, 8vh, 80px);
+  --side-w: clamp(148px, 13.5vw, 198px);
   --board-h: calc(100dvh - var(--tray-h) - 2 * var(--gap) - var(--seam));
   --map-h: calc(var(--board-h) - 2 * var(--frame) - 2 * var(--pad) - var(--note-h));
   --map-w: min(
@@ -15,6 +15,19 @@
   );
   --depth: 4px;
   --tile-edge: oklch(0.34 0.012 250);
+}
+
+/* Booth TV / large 16:9 screens: maximize tactical map area (+30%+) and enforce 3-meter legibility. */
+@media (min-width: 1440px) {
+  :root {
+    --gap: 10px;
+    --seam: 8px;
+    --frame: 11px;
+    --pad: 12px;
+    --tray-h: clamp(160px, 17.4vh, 192px);
+    --note-h: clamp(64px, 7.6vh, 84px);
+    --side-w: clamp(190px, 10.5vw, 206px);
+  }
 }
 
 .wall {
@@ -82,11 +95,12 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  font-size: clamp(15px, calc(var(--map-w) * 0.035), 56px);
-  font-weight: 650;
-  line-height: 1.1;
+  font-size: clamp(16px, calc(var(--map-w) * 0.034), 54px);
+  font-weight: 700;
+  line-height: 1.08;
   text-align: center;
   color: var(--ink);
+  text-shadow: 0 0 8px var(--enamel), 0 0 2px var(--enamel);
 }
 .note-text {
   display: inline-block;
@@ -96,7 +110,7 @@
 .note.is-cta .note-text {
   font-stretch: 125%;
   font-weight: 800;
-  font-size: 1.32em;
+  font-size: 1.24em;
   letter-spacing: -0.01em;
 }
 .note.is-dim .note-text {
@@ -120,14 +134,15 @@ body[data-phase='countdown'] .utility {
 
 .brand-title {
   margin: 0;
-  font-size: clamp(22px, calc(var(--side-w) * 0.125), 38px);
+  font-size: clamp(22px, 1.6vw, 31px);
   line-height: 1;
   letter-spacing: -0.01em;
 }
 .brand-line {
-  margin: 0.6em 0 0;
-  font-size: clamp(13px, calc(var(--side-w) * 0.07), 20px);
-  line-height: 1.35;
+  margin: 0.45em 0 0;
+  font-size: clamp(15px, 1.15vw, 22px);
+  font-weight: 550;
+  line-height: 1.3;
   color: var(--ink-soft);
   max-width: 18ch;
 }
@@ -135,45 +150,57 @@ body[data-phase='countdown'] .utility {
 .cue {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 .cue-value {
-  font-size: clamp(22px, calc(var(--side-w) * 0.26), 76px);
-  font-weight: 700;
+  font-size: clamp(28px, 3.8vw, 74px);
+  font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
 }
 .cue-push .cue-value {
-  font-size: clamp(18px, calc(var(--side-w) * 0.12), 34px);
+  font-size: clamp(20px, 1.55vw, 30px);
 }
 .cue-label {
-  font-size: clamp(12px, calc(var(--side-w) * 0.066), 19px);
+  font-size: clamp(15px, 1.25vw, 25px);
+  font-weight: 650;
   color: var(--ink-soft);
-  line-height: 1.25;
+  line-height: 1.2;
+}
+.cue-econ .cue-label {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--plate);
+  box-shadow:
+    inset 0 0 0 2px oklch(0.32 0.014 245 / 0.42),
+    2px 2px 0 oklch(0.25 0.01 250 / 0.22);
 }
 
 .alive {
   display: flex;
   align-items: center;
-  gap: 0.35em;
-  font-size: clamp(18px, calc(var(--side-w) * 0.13), 36px);
-  font-weight: 750;
+  gap: 0.32em;
+  font-size: clamp(20px, 1.85vw, 36px);
+  font-weight: 800;
 }
 .alive-v {
-  color: var(--ink-soft);
-  font-weight: 600;
+  color: var(--ink);
+  font-weight: 700;
 }
 .puck-chip {
   display: grid;
   place-items: center;
-  width: 1.75em;
+  width: 1.72em;
   aspect-ratio: 1;
   border-radius: 50%;
   color: oklch(0.99 0 0);
   box-shadow:
-    inset 0 2px 0 oklch(1 0 0 / 0.35),
-    inset 0 -2px 0 oklch(0 0 0 / 0.18),
-    2px 2px 0 oklch(0.3 0.01 250 / 0.45);
+    inset 0 2px 0 oklch(1 0 0 / 0.38),
+    inset 0 -2px 0 oklch(0 0 0 / 0.22),
+    2px 2px 0 oklch(0.25 0.01 250 / 0.5);
 }
 .puck-chip.blue {
   background: var(--blue-deep);
@@ -186,19 +213,18 @@ body[data-phase='countdown'] .utility {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: 4px;
   position: relative;
 }
 .score {
-  font-size: clamp(26px, calc(var(--side-w) * 0.2), 60px);
+  font-size: clamp(28px, 2.9vw, 56px);
   line-height: 1;
   letter-spacing: -0.02em;
 }
 .score-delta {
-  position: absolute;
-  inset-inline-end: calc(100% + 0.5em);
-  top: 0.35em;
-  font-size: clamp(14px, calc(var(--side-w) * 0.09), 26px);
+  min-height: 1.15em;
+  line-height: 1.1;
+  font-size: clamp(18px, 1.45vw, 28px);
   color: var(--blue-text);
   opacity: 0;
 }
@@ -208,47 +234,55 @@ body[data-phase='countdown'] .utility {
 .score-delta.is-on {
   opacity: 1;
 }
+#round-of {
+  color: var(--ink);
+  font-weight: 700;
+}
 
 .utility {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 10px;
+  gap: 14px;
   margin-top: auto;
   padding: 12px 14px;
-  border-radius: 4px;
+  border-radius: 5px;
   /* small aluminium ledge holding the utility magnets */
   background: linear-gradient(180deg, var(--alu-light), var(--alu));
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.7), 0 3px 0 oklch(0.5 0.01 240 / 0.5);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.75),
+    inset 0 0 0 1.5px oklch(0.32 0.014 245 / 0.35),
+    0 3px 0 oklch(0.46 0.012 240 / 0.55);
 }
 .util-row {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-direction: row-reverse;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 6px;
 }
 .util-row .cue-label {
   color: var(--ink);
-  min-width: 5.4em;
-  text-align: start;
+  font-weight: 700;
+  text-align: end;
+  white-space: nowrap;
 }
 .chips {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 .chip {
   display: block;
-  width: clamp(18px, calc(var(--side-w) * 0.13), 38px);
+  width: clamp(22px, 2.15vw, 42px);
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 2px dashed oklch(0.5 0.01 240 / 0.7);
+  border: 2.5px dashed oklch(0.34 0.014 245 / 0.85);
 }
 .chip.is-on {
   border: 0;
   box-shadow:
     inset 0 2px 0 oklch(1 0 0 / 0.4),
-    inset 0 -2px 0 oklch(0 0 0 / 0.2),
-    2px 2px 0 oklch(0.3 0.01 250 / 0.45);
+    inset 0 -2px 0 oklch(0 0 0 / 0.22),
+    2px 2px 0 oklch(0.25 0.01 250 / 0.5);
 }
 .chip.smoke.is-on {
   background: var(--green);
@@ -259,7 +293,7 @@ body[data-phase='countdown'] .utility {
       var(--ink) 90deg 98deg, transparent 98deg 135deg, var(--ink) 135deg 143deg, transparent 143deg 180deg,
       var(--ink) 180deg 188deg, transparent 188deg 225deg, var(--ink) 225deg 233deg, transparent 233deg 270deg,
       var(--ink) 270deg 278deg, transparent 278deg 315deg, var(--ink) 315deg 323deg, transparent 323deg)
-      center / 70% 70% no-repeat,
+      center / 72% 72% no-repeat,
     oklch(0.99 0.002 90);
 }
 
@@ -272,88 +306,93 @@ body[data-phase='countdown'] .utility {
 }
 .best-today {
   margin: 0;
-  font-size: clamp(14px, calc(var(--side-w) * 0.08), 24px);
-  line-height: 1.3;
+  font-size: clamp(16px, 1.25vw, 25px);
+  font-weight: 650;
+  line-height: 1.25;
 }
 .best-today strong {
   display: block;
+  margin-top: 4px;
   font-stretch: 125%;
   font-weight: 800;
-  font-size: 1.6em;
+  font-size: 1.45em;
+  color: var(--blue-text);
 }
 .credit {
   margin: 0;
-  font-size: clamp(11px, calc(var(--side-w) * 0.05), 14px);
+  font-size: clamp(13px, 1.05vw, 20px);
+  font-weight: 600;
+  line-height: 1.25;
   color: var(--ink-soft);
-  max-width: 16em;
+  max-width: 14ch;
 }
 
 /* ---- SVG map ------------------------------------------------------------- */
 
 .m-outline {
   fill: none;
-  stroke: oklch(0.55 0.012 240);
-  stroke-width: 3;
+  stroke: oklch(0.42 0.014 245);
+  stroke-width: 4;
 }
 .m-block {
   fill: var(--plate);
-  stroke: oklch(0.6 0.012 240);
-  stroke-width: 2.5;
+  stroke: oklch(0.45 0.014 245);
+  stroke-width: 3.5;
   stroke-linejoin: round;
 }
 .m-zone {
-  fill: oklch(0.62 0.15 240 / 0.035);
+  fill: oklch(0.62 0.15 240 / 0.055);
   stroke: var(--ink-faint);
-  stroke-width: 3;
+  stroke-width: 3.5;
   stroke-dasharray: 14 12;
   stroke-linecap: round;
 }
 .m-spawn {
-  fill: oklch(0.62 0.15 240 / 0.06);
-  stroke: oklch(0.62 0.15 240 / 0.35);
-  stroke-width: 2;
+  fill: oklch(0.62 0.15 240 / 0.09);
+  stroke: oklch(0.50 0.15 245 / 0.5);
+  stroke-width: 2.5;
 }
 .m-glyph {
   fill: none;
   stroke: var(--ink);
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.82;
+  opacity: 0.94;
 }
 .m-ring {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 6;
+  stroke-width: 7.5;
   stroke-linecap: round;
 }
 .m-arrow {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 7;
+  stroke-width: 8.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .m-arrowhead {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 7;
+  stroke-width: 8.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .m-smoke {
-  fill: oklch(0.55 0.14 155 / 0.1);
+  fill: oklch(0.55 0.14 155 / 0.16);
   stroke: var(--green);
-  stroke-width: 7;
+  stroke-width: 8.5;
   stroke-linecap: round;
 }
 .m-flash {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 5;
+  stroke-width: 6;
   stroke-linecap: round;
 }
 .p-shadow {
-  fill: oklch(0.25 0.01 250 / 0.55);
+  fill: oklch(0.22 0.01 250 / 0.6);
 }
 .p-body-blue {
   fill: var(--blue);
@@ -363,18 +402,18 @@ body[data-phase='countdown'] .utility {
 }
 .p-rim {
   fill: none;
-  stroke: oklch(1 0 0 / 0.55);
-  stroke-width: 3;
+  stroke: oklch(1 0 0 / 0.62);
+  stroke-width: 3.5;
 }
 .p-edge {
   fill: none;
-  stroke: oklch(0 0 0 / 0.22);
-  stroke-width: 2;
+  stroke: oklch(0 0 0 / 0.34);
+  stroke-width: 2.5;
 }
 .p-x {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 7;
+  stroke-width: 8;
   stroke-linecap: round;
 }
 
@@ -458,8 +497,8 @@ body[data-phase='countdown'] .utility {
 }
 .marker {
   display: block;
-  width: clamp(80px, 7vw, 130px);
-  height: clamp(14px, 1.5vh, 20px);
+  width: clamp(68px, 5.8vw, 112px);
+  height: clamp(13px, 1.4vh, 18px);
   border-radius: 10px 4px 4px 10px;
   box-shadow: inset 0 2px 0 oklch(1 0 0 / 0.3), 0 3px 3px oklch(0.2 0.01 250 / 0.3);
 }
@@ -490,11 +529,11 @@ body[data-phase='countdown'] .utility {
   min-width: 0;
   min-height: 64px;
   margin: 0;
-  padding: 0.5em 0.4em 0.4em;
+  padding: clamp(26px, 2.25vw, 44px) 0.45em 0.6em;
   border: 0;
   border-radius: 12px;
   font: inherit;
-  color: oklch(0.5 0.012 250);
+  color: oklch(0.45 0.012 250);
   background: oklch(0.93 0.004 240);
   box-shadow:
     0 var(--depth) 0 0 var(--tile-edge),
@@ -505,32 +544,32 @@ body[data-phase='countdown'] .utility {
   transition: translate 70ms ease-out, box-shadow 70ms ease-out, background-color 140ms, color 140ms;
 }
 .tile-word {
-  /* 56.6px at 1920 wide: readable from 3 m on a 1080p TV. */
-  font-size: clamp(20px, 2.95vw, 64px);
+  /* ~59px at 1920 wide: readable from 3 m on a 1080p TV. */
+  font-size: clamp(20px, 3.05vw, 64px);
   line-height: 1;
   letter-spacing: -0.01em;
 }
 .tile-key {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 8px;
+  left: 8px;
   display: grid;
   place-items: center;
-  width: clamp(22px, 2vw, 38px);
+  width: clamp(24px, 1.95vw, 38px);
   aspect-ratio: 1;
   border-radius: 6px;
-  font-size: clamp(13px, 1.2vw, 22px);
+  font-size: clamp(15px, 1.25vw, 24px);
   font-weight: 800;
   color: oklch(0.97 0.004 160);
-  background: oklch(0.5 0.012 250);
+  background: oklch(0.42 0.014 250);
 }
 .tile-arrow {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: clamp(14px, 1.3vw, 24px);
+  top: 10px;
+  right: 10px;
+  width: clamp(15px, 1.3vw, 25px);
   fill: currentColor;
-  opacity: 0.55;
+  opacity: 0.85;
 }
 
 /* Lit during the freeze: the tiles are live. */
@@ -573,7 +612,10 @@ body[data-mode='result'] .tile-key,
 .chess-clock {
   display: grid;
   place-items: end center;
-  width: clamp(110px, 12.5vw, 240px);
+  width: clamp(110px, 10.6vw, 204px);
+}
+.cc-readout:empty {
+  display: none;
 }
 .chess-clock svg {
   width: 100%;
@@ -673,7 +715,8 @@ body[data-mode='result'] .tile-key,
   letter-spacing: -0.03em;
 }
 .result-of {
-  font-size: clamp(14px, 2vh, 22px);
+  font-size: clamp(15px, 2.3vh, 26px);
+  font-weight: 650;
   color: var(--ink-soft);
 }
 .result-stats {
@@ -689,7 +732,8 @@ body[data-mode='result'] .tile-key,
   flex-direction: column-reverse;
 }
 .result-stats dt {
-  font-size: clamp(13px, 1.9vh, 20px);
+  font-size: clamp(15px, 2.3vh, 25px);
+  font-weight: 650;
   color: var(--ink-soft);
 }
 .result-stats dd {
@@ -713,12 +757,13 @@ body[data-mode='result'] .tile-key,
 }
 .profile-stat {
   margin-top: 0.4em !important;
-  font-size: clamp(16px, 3vh, 32px);
+  font-size: clamp(18px, 3vh, 34px);
   font-weight: 700;
 }
 .profile-blurb {
-  margin-top: 0.2em !important;
-  font-size: clamp(14px, 2.2vh, 24px);
+  margin-top: 0.25em !important;
+  font-size: clamp(16px, 2.4vh, 26px);
+  font-weight: 550;
   color: var(--ink-soft);
 }
 .initials {
@@ -731,8 +776,8 @@ body[data-mode='result'] .tile-key,
 .initials-help {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: clamp(14px, 2.2vh, 24px);
-  font-weight: 600;
+  font-size: clamp(16px, 2.4vh, 26px);
+  font-weight: 700;
 }
 .letters {
   display: flex;
@@ -769,7 +814,7 @@ body[data-mode='result'] .tile-key,
   border: 0;
   border-radius: 6px;
   font: inherit;
-  font-size: clamp(14px, 2vh, 22px);
+  font-size: clamp(16px, 2.3vh, 26px);
   font-weight: 700;
   color: oklch(0.99 0 0);
   background: var(--ink);
@@ -957,18 +1002,30 @@ body[data-phase='saved'] .initials-help {
     align-items: flex-start;
   }
   .score-delta {
+    position: absolute;
     inset-inline-end: auto;
     inset-inline-start: 100%;
     top: 0.2em;
     margin-left: 8px;
+    min-height: 0;
   }
   .utility {
     flex-direction: row;
     margin-top: 0;
     padding: 6px 10px;
+    gap: 12px;
+  }
+  .util-row {
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 6px;
   }
   .chip {
     width: 20px;
+  }
+  .cue-econ .cue-label {
+    padding: 3px 8px;
+    font-size: 13px;
   }
   .attract-side {
     margin-top: 0;
@@ -1006,18 +1063,22 @@ body[data-phase='saved'] .initials-help {
     gap: 10px;
   }
   .tile {
-    min-height: 74px;
+    min-height: 82px;
+    padding: 30px 6px 8px;
   }
   .tile-word {
-    font-size: clamp(18px, 5.4vw, 26px);
+    font-size: clamp(18px, 5vw, 24px);
   }
   .tile-key {
     top: 6px;
     left: 6px;
+    width: 22px;
+    font-size: 13px;
   }
   .tile-arrow {
     top: 8px;
     right: 8px;
+    width: 14px;
   }
   .chess-clock {
     width: 78px;
