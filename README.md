@@ -168,10 +168,16 @@ src/engine/   pure TypeScript, no DOM: prng, map, rules, generator, scoring, pro
               notes, outcome, choreography, timeline, initials, ai caller
 src/ui/       board view (SVG), tray (tiles, chess clock), game director
 src/audio.ts  WebAudio synth
-src/store.ts  leaderboard in localStorage + BroadcastChannel
+src/store.ts  leaderboard in localStorage + BroadcastChannel, validation, CSV export
 tests/engine  Vitest unit tests
 tests/e2e     Playwright specs (run through scripts/e2e.mjs)
 ```
+
+## Built with JetBrains Junie
+
+The v3 update (hardened leaderboard storage, store unit tests, staff "Export today CSV" button) was written by
+JetBrains Junie CLI running headless. The prompt, what went wrong on the first run, and the usage numbers are in
+[`docs/JUNIE.md`](docs/JUNIE.md).
 
 ## Credits
 

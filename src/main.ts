@@ -3,8 +3,9 @@ import './styles/game.css';
 
 import { Sound } from './audio';
 import { readConfig } from './config';
-import { clearDay, loadSettings, saveSettings, subscribe } from './store';
+import { buildCSV, clearDay, loadSettings, saveSettings, subscribe, todayTop } from './store';
 import { Game } from './ui/game';
+import { localDay } from './engine/prng';
 
 const cfg = readConfig();
 const settings = loadSettings();
@@ -110,6 +111,7 @@ document.getElementById('skip-initials')?.addEventListener('click', () => game.s
 
 const soundBox = document.getElementById('staff-sound') as HTMLInputElement;
 const clearBtn = document.getElementById('staff-clear') as HTMLButtonElement;
+const exportBtn = document.getElementById('staff-export') as HTMLButtonElement;
 const staffMsg = document.getElementById('staff-msg') as HTMLElement;
 const version = document.getElementById('staff-version') as HTMLElement;
 version.textContent = `Build ${__BUILD_VERSION__}, ${__BUILD_TIME__}`;
@@ -148,6 +150,18 @@ clearBtn.addEventListener('click', () => {
   clearArmed = false;
   clearBtn.textContent = "Clear today's board";
   staffMsg.textContent = "Today's board is cleared.";
+});
+
+exportBtn.addEventListener('click', () => {
+  const day = localDay();
+  const rows = todayTop(day, 25);
+  const url = URL.createObjectURL(new Blob([buildCSV(rows)], { type: 'text/csv' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `shotcaller-${day}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+  staffMsg.textContent = `Exported ${rows.length} row${rows.length === 1 ? '' : 's'}.`;
 });
 
 // Another page (or the staff panel) changed the board: refresh the attract-side best score.

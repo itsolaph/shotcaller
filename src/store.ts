@@ -47,10 +47,22 @@ const byScore = (a: Entry, b: Entry) => b.score - a.score || a.at - b.at;
 
 export function loadEntries(): Entry[] {
   const list = read<unknown>(ENTRIES_KEY, []);
+  return validateEntries(list);
+}
+
+export function validateEntries(list: unknown): Entry[] {
   if (!Array.isArray(list)) return [];
   return list.filter(
     (e): e is Entry =>
-      !!e && typeof e === 'object' && typeof (e as Entry).initials === 'string' && typeof (e as Entry).score === 'number',
+      !!e &&
+      typeof e === 'object' &&
+      typeof (e as Entry).id === 'string' &&
+      typeof (e as Entry).initials === 'string' &&
+      typeof (e as Entry).score === 'number' &&
+      Number.isFinite((e as Entry).score) &&
+      typeof (e as Entry).day === 'string' &&
+      typeof (e as Entry).at === 'number' &&
+      Number.isFinite((e as Entry).at),
   );
 }
 
@@ -111,6 +123,30 @@ export function rankOf(id: string, day = localDay()): number | null {
 export function clearDay(day = localDay()): void {
   write(ENTRIES_KEY, loadEntries().filter((e) => e.day !== day));
   announce();
+}
+
+/** Returns the CSV content for the given entries. */
+export function buildCSV(entries: Entry[]): string {
+  const header = 'rank,initials,score,accuracy_percent,avg_ms,archetype,day';
+  const rows = entries.map((e, i) => {
+    const fields = [
+      String(i + 1),
+      e.initials,
+      String(e.score),
+      String(Math.round(e.accuracy * 100)),
+      e.avgMs === null ? '' : e.avgMs.toFixed(0),
+      e.archetype,
+      e.day,
+    ];
+    const escaped = fields.map((f) => {
+      if (f.includes(',') || f.includes('"') || f.includes('\n') || f.includes('\r')) {
+        return `"${f.replace(/"/g, '""')}"`;
+      }
+      return f;
+    });
+    return escaped.join(',');
+  });
+  return [header, ...rows].join('\n');
 }
 
 export function loadSettings(): Settings {
