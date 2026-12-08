@@ -10,6 +10,7 @@ import { coachNote } from '../engine/notes';
 import { outcomeFor, type Outcome } from '../engine/outcome';
 import { createRng, localDay, type Rng } from '../engine/prng';
 import { profileFor } from '../engine/profile';
+import { buildRecap, type RecapRound } from '../engine/recap';
 import { decide, summarize } from '../engine/scoring';
 import {
   COUNTDOWN_MS, HEARTBEAT_MS, MOVE_MS, NOTE_HOLD_MS, NOTE_START_MS, NOTE_WRITE_MS, OUTCOME_MS,
@@ -108,6 +109,8 @@ export class Game {
     rArch: $('r-arch'),
     rStat: $('r-stat'),
     rBlurb: $('r-blurb'),
+    rRecap: $('r-recap'),
+    rRecapNote: $('r-recap-note'),
     letterBtns: [...document.querySelectorAll<HTMLButtonElement>('.letter')],
     savedLine: $('saved-line'),
   };
@@ -383,6 +386,7 @@ export class Game {
     this.setText(this.els.rArch, profile.archetype);
     this.setText(this.els.rStat, profile.stat);
     this.setText(this.els.rBlurb, profile.blurb);
+    this.renderRecap(buildRecap(s.decisions));
     this.setText(this.els.savedLine, '');
     this.letters = ['A', 'A', 'A'];
     this.slot = 0;
@@ -399,6 +403,21 @@ export class Game {
     this.idleT = 0;
     this.guardT = RESULT_INPUT_GUARD_MS;
     this.sound.result();
+  }
+
+  private renderRecap(rounds: RecapRound[]): void {
+    const pips = rounds.map((r) => {
+      const call = r.call ?? 'no call';
+      const label = `Round ${r.round}: ${call}, ${r.base} points${r.worst ? ', review this round' : ''}`;
+      const tone = r.base === 100 ? 'is-best' : r.base === 50 ? 'is-ok' : 'is-miss';
+      return `<span class="pip ${tone}${r.worst ? ' is-worst' : ''}" role="img" aria-label="${label}">${r.round}</span>`;
+    });
+    this.els.rRecap.innerHTML = pips.join('');
+    const worst = rounds.find((r) => r.worst);
+    this.setText(
+      this.els.rRecapNote,
+      worst ? `Round ${worst.round}: you called ${worst.call ?? 'nothing'}, ${worst.best} was best.` : '',
+    );
   }
 
   private saveInitials(): void {

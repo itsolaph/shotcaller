@@ -678,6 +678,7 @@ body[data-mode='result'] .tile-key,
   grid-template-columns: auto 1fr;
   grid-template-areas:
     'score stats'
+    'recap recap'
     'profile profile'
     'initials initials';
   gap: clamp(12px, 2.4vh, 30px) clamp(16px, 3vw, 56px);
@@ -741,6 +742,48 @@ body[data-mode='result'] .tile-key,
   font-size: clamp(26px, 5vh, 58px);
   font-weight: 750;
   line-height: 1;
+}
+.recap-strip {
+  grid-area: recap;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vh, 14px);
+}
+.recap {
+  display: flex;
+  gap: 8px;
+}
+.pip {
+  flex: 1 1 0;
+  min-width: 0;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--enamel);
+  background: var(--ink-faint);
+}
+.pip.is-best {
+  background: var(--green);
+}
+.pip.is-ok {
+  background: var(--blue);
+}
+.pip.is-miss {
+  background: var(--coral-text);
+}
+.pip.is-worst {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+}
+.recap-note {
+  margin: 0;
+  font-size: clamp(24px, 3vh, 32px);
+  font-weight: 700;
+  color: var(--ink);
 }
 .profile {
   grid-area: profile;
@@ -1044,7 +1087,11 @@ body[data-phase='saved'] .initials-help {
   }
   .result-card {
     grid-template-columns: 1fr;
-    grid-template-areas: 'score' 'stats' 'profile' 'initials';
+    grid-template-areas: 'score' 'stats' 'recap' 'profile' 'initials';
+  }
+  .recap {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .result-stats {
     justify-content: flex-start;

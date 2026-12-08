@@ -15,8 +15,9 @@ of movement, then the board **freezes**: you get one call, with one key.
 
 The board fast-forwards to show what your call did, and the coach writes one line on the board about
 why ("B had four. Rotating to A was free."). Ten rounds, about a minute. At the end you get your score,
-your share of best calls, your average decision time and an IGL profile, then you put your initials on
-today's board.
+your share of best calls, your average decision time, an IGL profile and a ten-pip round recap (green best,
+blue defensible, red wrong) with a line on the round to review, then you put your initials on today's board.
+Staff can export today's board as a CSV from the staff panel.
 
 Everyone who plays on the same day gets the **same ten rounds in the same order**, so the daily
 leaderboard is fair.
@@ -177,7 +178,7 @@ tests/e2e     Playwright specs (run through scripts/e2e.mjs)
 
 The v3 update (hardened leaderboard storage, store unit tests, staff "Export today CSV" button) was written by
 JetBrains Junie CLI running headless. The prompt, what went wrong on the first run, and the usage numbers are in
-[`docs/JUNIE.md`](docs/JUNIE.md).
+[`AI_SHOWCASE.md`](docs/JUNIE.md).
 
 ## Credits
 
